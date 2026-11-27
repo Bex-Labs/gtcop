@@ -6,12 +6,15 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import SignOutButton from "@/components/SignOutButton";
 
+// The main menu, in the order set by the GTCOP website brief
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/countries", label: "Countries" },
-  { href: "/maturity", label: "Maturity" },
-  { href: "/study-materials", label: "Study materials" },
   { href: "/about", label: "About" },
+  { href: "/assessment", label: "Assessment" },
+  { href: "/countries", label: "Countries" },
+  { href: "/library", label: "Library" },
+  { href: "/community", label: "Community" },
+  { href: "/news", label: "News & Events" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Header({ signedIn }) {
@@ -19,13 +22,14 @@ export default function Header({ signedIn }) {
   const close = () => setOpen(false);
   const pathname = usePathname();
 
-  // Home only when exactly "/", the others also on their sub-pages (e.g. /countries/ng)
-  const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  // A menu item is "current" on its own page and its sub-pages (e.g. /countries/ng)
+  const isActive = (href) => pathname === href || pathname.startsWith(href + "/");
 
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link href="/" className="brand" onClick={close}>
+        {/* The logo is the link to the homepage */}
+        <Link href="/" className="brand" onClick={close} aria-label="GTCOP home">
           <Image
             src="/gtcop-logo-white.svg"
             alt="GTCOP, Global Telehealth Community of Practice"
@@ -35,7 +39,6 @@ export default function Header({ signedIn }) {
             unoptimized
             priority
           />
-          
         </Link>
 
         <button
@@ -63,7 +66,7 @@ export default function Header({ signedIn }) {
             ))}
           </nav>
 
-          {/* Signed in: Dashboard + Sign out. Visitors: Sign in */}
+          {/* Signed in: Dashboard + Sign out. Visitors: Sign in + Join GTCOP */}
           {signedIn ? (
             <div className="header-actions">
               <Link href="/admin" className="btn btn-primary" onClick={close}>
@@ -72,9 +75,14 @@ export default function Header({ signedIn }) {
               <SignOutButton />
             </div>
           ) : (
-            <Link href="/sign-in" className="btn btn-primary" onClick={close}>
-              Sign in
-            </Link>
+            <div className="header-actions">
+              <Link href="/sign-in" className="btn btn-outline" onClick={close}>
+                Sign in
+              </Link>
+              <Link href="/contact#join" className="btn btn-gold" onClick={close}>
+                Join GTCOP
+              </Link>
+            </div>
           )}
         </div>
       </div>

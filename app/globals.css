@@ -1905,3 +1905,27 @@ h2.display { font-size: clamp(28px, 3vw, 38px); margin: 4px 0 24px; }
 /* Admin: tick boxes on the Documents list */
 .docs-bulk { padding: 14px 20px; margin-bottom: 12px; border-bottom: 0; }
 .docs-bulk.is-active { margin: 0 0 12px; padding: 14px 20px; }
+
+/* ===== New header (F-02): gold Join button + menu collapses below 1180px ===== */
+.btn-gold { background: var(--gold); color: var(--charcoal); }
+.btn-gold:hover { background: #C9A657; color: var(--charcoal); }
+.main-nav { gap: 8px 22px; }
+
+@media (max-width: 1180px) {
+  .menu-toggle { display: inline-flex; }
+  .nav-wrap {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    margin-left: 0;
+    padding: 8px 0 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .nav-wrap.is-open { display: flex; }
+  .main-nav { flex-direction: column; gap: 0; }
+  .main-nav a { padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .main-nav a.is-active { border-bottom-color: var(--gold); }
+  .header-actions { flex-direction: column; margin-top: 12px; }
+  .header-actions .btn { width: 100%; text-align: center; }
+}
