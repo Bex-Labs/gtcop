@@ -38,6 +38,7 @@ export default function Header({ signedIn }) {
             className="brand-logo"
             unoptimized
             priority
+            style={{ width: "auto" }}
           />
         </Link>
 

@@ -1929,3 +1929,18 @@ h2.display { font-size: clamp(28px, 3vw, 38px); margin: 4px 0 24px; }
   .header-actions { flex-direction: column; margin-top: 12px; }
   .header-actions .btn { width: 100%; text-align: center; }
 }
+/* ===== New footer sitemap (F-03) ===== */
+.site-footer { background: var(--charcoal); color: #D4E7EC; font-size: 15px; }
+.site-footer a { color: #D4E7EC; text-decoration: none; }
+.site-footer a:hover { color: var(--white); text-decoration: underline; }
+.site-footer-top { display: flex; flex-wrap: wrap; gap: 32px; padding-top: 56px; padding-bottom: 28px; }
+.site-footer-brand { flex: 2 1 260px; }
+.site-footer-brand img { display: block; height: 56px; width: auto; margin-bottom: 14px; }
+.site-footer-brand p { margin: 0; max-width: 300px; }
+.site-footer-col { flex: 1 1 150px; display: flex; flex-direction: column; gap: 6px; }
+.site-footer-heading { margin: 0 0 4px; color: var(--white); font-weight: 700; }
+.site-footer-bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  padding-top: 18px; padding-bottom: 28px; font-size: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
