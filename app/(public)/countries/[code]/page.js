@@ -5,14 +5,14 @@ import CopyLinkButton from "@/components/CopyLinkButton";
 import CountryMaturity from "@/components/CountryMaturity";
 import CountryRecommendations from "@/components/CountryRecommendations";
 
-// Page title, e.g. "Kenya | GTCOP Assessment" (also used in link previews, C-06)
+// Page title, e.g. "Kenya | GTCOP" (also used in link previews, C-06)
 export async function generateMetadata({ params }) {
   const { code } = await params;
   const supabase = await createClient();
   const { data } = await supabase
     .from("countries").select("name").eq("iso_code", code.toUpperCase()).eq("is_visible", true).single();
   return {
-    title: data ? `${data.name} | GTCOP Assessment` : "Country not found",
+    title: data ? `${data.name} | GTCOP` : "Country not found",
     description: data ? `Telehealth policy documents and maturity profile for ${data.name}.` : undefined,
   };
 }
@@ -57,26 +57,34 @@ export default async function CountryProfilePage({ params, searchParams }) {
   const shownCats = category === "all" ? cats : cats.filter((c) => String(c.id) === category);
 
   return (
-    <main className="container page">
-      <p className="breadcrumbs">
-        <Link href="/">Home</Link> / <Link href="/countries">Countries</Link> / {country.name}
-      </p>
-
-      {/* Country header */}
-      <section className="card profile-head">
-        <span className="iso-badge iso-lg" aria-hidden="true">{country.iso_code}</span>
-        <div className="profile-title">
-          <h1>{country.name}</h1>
-          <p className="muted">{country.region}</p>
-          {country.summary && <p>{country.summary}</p>}
-          <p className="profile-meta">
-            <strong>{allDocs.length}</strong> {allDocs.length === 1 ? "document" : "documents"} ·
-            Last updated {lastUpdated}
-          </p>
+    <main>
+      {/* CT-02 Country header in the new site style */}
+      <section className="gt-pagehead">
+        <div className="container gt-pagehead-inner gt-country-head">
+          <div className="gt-country-head-text">
+            <p className="gt-crumb">
+              <Link href="/">Home</Link> / <Link href="/countries">Countries</Link> / {country.name}
+            </p>
+            {country.region && <p className="gt-eyebrow-light">{country.region}</p>}
+            <h1>{country.name}</h1>
+            {country.summary && <p className="gt-pagehead-intro">{country.summary}</p>}
+            <p className="gt-pagehead-updated">
+              <strong>{allDocs.length}</strong> {allDocs.length === 1 ? "document" : "documents"} · Last updated {lastUpdated}
+            </p>
+            <div className="gt-head-links">
+              <a href="#documents">Documents ↓</a>
+              <Link href={`/maturity?c=${country.iso_code.toLowerCase()}#compare`}>
+                Compare {country.name} with other countries →
+              </Link>
+            </div>
+          </div>
+          <div className="gt-country-head-actions">
+            <CopyLinkButton />
+          </div>
         </div>
-        <CopyLinkButton />
       </section>
 
+      <div className="container page">
       {/* Maturity profile + earlier rounds */}
       <CountryMaturity countryId={country.id} countryCode={country.iso_code} />
 
@@ -123,6 +131,7 @@ export default async function CountryProfilePage({ params, searchParams }) {
           );
         })}
       </section>
+      </div>
     </main>
   );
 }

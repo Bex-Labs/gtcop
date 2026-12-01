@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Search | GTCOP Assessment" };
+export const metadata = { title: "Search the library | GTCOP" };
 
 export default async function SearchPage({ searchParams }) {
   const { q = "", country = "", category = "", year = "" } = await searchParams;
@@ -48,9 +48,17 @@ export default async function SearchPage({ searchParams }) {
   const anyFilter = q || country || category || year;
 
   return (
-    <main className="container page">
-      <p className="breadcrumbs"><Link href="/">Home</Link> / Search</p>
-      <h1 className="display"><strong>Search</strong> documents</h1>
+    <main>
+      {/* L-01 Search results, in the Library */}
+      <section className="gt-pagehead">
+        <div className="container gt-pagehead-inner">
+          <p className="gt-crumb"><Link href="/">Home</Link> / <Link href="/library">Library</Link> / Search</p>
+          <h1>Search the library</h1>
+          <p className="gt-pagehead-intro">Find documents by title, description or country, then narrow by category or year.</p>
+        </div>
+      </section>
+
+      <div className="container page">
 
       {/* A normal GET form: the filters go into the address, so the results can be shared (C-05) */}
       <form className="filter-bar" role="search">
@@ -103,6 +111,7 @@ export default async function SearchPage({ searchParams }) {
           ))}
         </ul>
       )}
+      </div>
     </main>
   );
 }

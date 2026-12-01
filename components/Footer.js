@@ -8,6 +8,7 @@ const columns = [
     links: [
       { href: "/about", label: "Our story" },
       { href: "/about#serve", label: "Who we serve" },
+      { href: "/about#partners", label: "Partners" },
       { href: "/contact", label: "Contact" },
     ],
   },
@@ -15,24 +16,26 @@ const columns = [
     title: "Assessment",
     links: [
       { href: "/assessment", label: "Overview" },
+      { href: "/maturity", label: "Full regulatory assessment" },
+      { href: "/maturity#compare", label: "Compare countries" },
       { href: "/countries", label: "Countries" },
-      { href: "/assessment#results", label: "Maturity results" },
-      { href: "/assessment#compare", label: "Compare countries" },
     ],
   },
   {
-    title: "Library",
+    title: "Resources",
     links: [
-      { href: "/library", label: "Documents" },
-      { href: "/library#toolkits", label: "Toolkits & guidance" },
+      { href: "/library", label: "Policy library" },
+      { href: "/study-materials", label: "Toolkits" },
+      { href: "/news", label: "News & blog" },
     ],
   },
   {
     title: "Community",
     links: [
+      { href: "/events", label: "Events" },
+      { href: "/events?show=webinars", label: "Webinars" },
       { href: "/community#groups", label: "Working groups" },
-      { href: "/community", label: "Contributors" },
-      { href: "/news", label: "News & Events" },
+      { href: "/community#contributors", label: "Contributors" },
       { href: "/contact#join", label: "Join GTCOP" },
     ],
   },

@@ -13,6 +13,8 @@ const ADMIN_ITEMS = [
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/rankings", label: "Maturity results" },
   { href: "/admin/study-materials", label: "Study materials" },
+     { href: "/admin/news", label: "Events, webinars & news" },
+    { href: "/admin/messages", label: "Messages" },
   { href: "/admin/review", label: "Pending review" },
   { href: "/admin/content", label: "Site content" },
   { href: "/admin/users", label: "Users" },

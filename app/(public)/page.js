@@ -1,172 +1,166 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getContent } from "@/lib/content";
-import { SECTIONS } from "@/lib/study";
-import IconDisc from "@/components/IconDisc";
-import AfricaMap from "@/components/AfricaMap";
-import { ROUND1_ASSESSED } from "@/lib/coverage";
+import ConnectionDiagram from "@/components/site/ConnectionDiagram";
+import ConnectionEmblem from "@/components/site/ConnectionEmblem";
+import PartnerTiles from "@/components/site/PartnerTiles";
+import JoinBand from "@/components/site/JoinBand";
 
-// Brand headline style: light text with the key words in bold.
-// Bold = everything after the last comma (or the last two words if there is no comma).
-// The words themselves are never changed.
-function splitHeadline(text) {
-  const i = text.lastIndexOf(",");
-  if (i > 0 && i < text.length - 1) return [text.slice(0, i + 1) + " ", text.slice(i + 1).trim()];
-  const words = text.trim().split(/\s+/);
-  if (words.length < 3) return ["", text];
-  return [words.slice(0, -2).join(" ") + " ", words.slice(-2).join(" ")];
-}
-
-// Study material icons and colours, in the same order as SECTIONS
-const STUDY_ICONS = {
-  matrix: { name: "grid", color: "rust" },
-  metrics: { name: "chart", color: "olive" },
-  recommendations: { name: "clipboard", color: "blue" },
+// Homepage text. H-10 will move this into Admin → Site content so it can be edited there.
+const TEXT = {
+  label: "One community · many connections",
+  title: "Building connected telehealth ecosystems across Africa",
+  intro:
+    "GTCOP convenes governments, health institutions, implementers, technical partners and funders to share practical learning, strengthen policy and improve access to care.",
 };
 
+// What we do: four ways GTCOP creates progress
+const WAYS = [
+  { no: "01", key: "Connect", title: "Build national communities", text: "Bring stakeholders into lasting country conversations.", href: "/community" },
+  { no: "02", key: "Share", title: "Make knowledge useful", text: "Policies, tools and practical lessons in one library.", href: "/library" },
+  { no: "03", key: "Advance", title: "Strengthen policy", text: "Support quality, responsible telehealth frameworks.", href: "/assessment" },
+  { no: "04", key: "Enable", title: "Grow capability", text: "Shared learning and training for health workers.", href: "/community" },
+];
+
+const fmtDate = (d) =>
+  new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
 export default async function Home() {
+  // Latest 3 published news posts and events (the row stays hidden when there are none)
   const supabase = await createClient();
-
-  // Visible countries, published documents, rankings and editable text
-  const [{ data: countries }, { data: docs }, { data: levels }, { data: assessments }, { content }] =
-    await Promise.all([
-      supabase
-        .from("countries")
-        .select("id, name, iso_code, region")
-        .eq("is_visible", true)
-        .order("name"),
-      supabase
-        .from("documents")
-        .select("country_id, updated_at")
-        .eq("status", "published"),
-      supabase.from("maturity_levels").select("level, name").order("level"),
-      supabase
-        .from("assessments")
-        .select("country_id, overall_level, overall_score, completeness")
-        .eq("status", "published")
-        .order("round_label", { ascending: false }),
-      getContent(supabase), // G-03: wording set in admin → Site content
-    ]);
-
-  const countryList = countries ?? [];
-  const docList = docs ?? [];
-  const visibleIds = new Set(countryList.map((c) => c.id));
-
-  // Count published documents per country
-  const counts = {};
-  docList.forEach((d) => {
-    counts[d.country_id] = (counts[d.country_id] || 0) + 1;
-  });
-
-  // Latest published overall level for each visible country
-  const latestLevel = new Map();
-  (assessments ?? []).forEach((a) => {
-    if (visibleIds.has(a.country_id) && !latestLevel.has(a.country_id)) {
-      latestLevel.set(a.country_id, a);
-    }
-  });
-  // For the map: each visible country with its latest level and number of documents
-  const levelName = Object.fromEntries((levels ?? []).map((l) => [l.level, l.name]));
-  // Home page shows 6 countries: those with the most documents first, then A–Z
-  const homeCountries = [...countryList]
-    .sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0) || a.name.localeCompare(b.name))
-    .slice(0, 6);
-
-  const mapCountries = countryList.map((c) => ({
-    iso: c.iso_code.toUpperCase(),
-    name: c.name,
-    level: latestLevel.get(c.id)?.overall_level ?? null,
-    coreDocs: latestLevel.get(c.id)?.completeness ?? null,
-    score: latestLevel.get(c.id)?.overall_score != null ? Number(latestLevel.get(c.id).overall_score) : null,
-    docs: counts[c.id] || 0,
-  }));
-
-  const [titleLead, titleKey] = splitHeadline(content.home_title);
+  const { data: posts } = await supabase
+    .from("news_events")
+    .select("id, kind, title, summary, event_date, event_time, location, link_url, published_at")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(3);
+  const latest = posts ?? [];
 
   return (
-    <main>
-      {/* Hero (text editable in admin → Site content) */}
-      <section className="hero band-alt">
-        <div className="container">
-          <p className="eyebrow">{content.home_eyebrow}</p>
-          <h1 className="display">
-            {titleLead}
-            <strong>{titleKey}</strong>
-          </h1>
-          <p className="hero-text">{content.home_intro}</p>
-
-          <form action="/search" className="hero-search" role="search">
-            <label htmlFor="q" className="visually-hidden">Search documents or countries</label>
-            <input id="q" name="q" type="search" placeholder="Search documents or countries" />
-            <button className="btn btn-primary">Search</button>
-          </form>
-
-          <div className="hero-actions">
-            <Link href="/countries" className="btn btn-primary">Browse countries</Link>
-            <Link href="/maturity" className="btn btn-outline">View maturity results</Link>
+    <main className="gt-home">
+      {/* H-01 Hero */}
+      <section className="gt-hero">
+        <div className="container gt-hero-inner">
+          <div className="gt-hero-text">
+            <div className="gt-hero-label">
+              <ConnectionEmblem />
+              <p className="gt-eyebrow-light">{TEXT.label}</p>
+            </div>
+            <h1>{TEXT.title}</h1>
+            <p className="gt-hero-intro">{TEXT.intro}</p>
+            <div className="gt-actions">
+              <Link href="/about" className="btn btn-gold">Discover GTCOP</Link>
+              <Link href="/assessment" className="btn gt-btn-outline">View policy assessment →</Link>
+            </div>
+          </div>
+          <div className="gt-hero-picture">
+            <ConnectionDiagram />
           </div>
         </div>
       </section>
 
-      {/* Map: round 1 coverage, or published maturity levels */}
-      <section className="band">
-        <div className="container">
-          <h2 className="display"><strong>{ROUND1_ASSESSED.length}</strong> African Union member states assessed</h2>
-
-          <p className="band-intro">
-            Hover over a country for a quick summary, or click it for full details. Switch to &ldquo;Maturity level&rdquo; to see published results.
-          </p>
-          <AfricaMap countries={mapCountries} levels={levelName} />
-        </div>
-      </section>
-
-      {/* Countries */}
-      <section className="band band-alt">
-        <div className="container">
-          <h2 className="display"><strong>Countries</strong></h2>
-
-          {homeCountries.length === 0 ? (
-            <p className="muted">Countries will appear here soon.</p>
-          ) : (
-            <div className="country-grid">
-              {homeCountries.map((c) => (
-                <Link key={c.id} href={`/countries/${c.iso_code.toLowerCase()}`} className="card country-card">
-                  <span className="iso-badge" aria-hidden="true">{c.iso_code}</span>
-                  <span>
-                    <span className="country-name">{c.name}</span>
-                    <span className="muted small">{c.region}</span>
-                  </span>
-                  <span className="country-count">
-                    {counts[c.id] || 0} {counts[c.id] === 1 ? "document" : "documents"}
-                  </span>
-                </Link>
-              ))}
+      {/* H-02 Who we are */}
+      <section id="who" className="container gt-section">
+        <div className="gt-who">
+          <div className="gt-who-intro">
+            <p className="eyebrow">Who we are</p>
+            <h2>A practical community for better telehealth</h2>
+            <p className="gt-who-quote">“A stronger telehealth future starts with the people shaping policy together.”</p>
+            <p className="gt-who-text">
+              GTCOP brings governments, health institutions, donors, implementers and researchers together, so
+              lessons from one country help the next.
+            </p>
+            <Link href="/about" className="gt-row-link">More about GTCOP →</Link>
+          </div>
+          <div className="gt-mv">
+            <div className="card gt-mv-card">
+              <p className="eyebrow">Our mission</p>
+              <p className="gt-mv-title">Help telehealth leaders learn and act together</p>
+              <p className="gt-mv-text">Share useful evidence, tools and country learning.</p>
             </div>
-          )}
-
-          <p className="band-link band-link-tight">
-            <Link href="/countries" className="arrow-link">View all countries →</Link>
-          </p>
+            <div className="card gt-mv-card">
+              <p className="eyebrow">Our vision</p>
+              <p className="gt-mv-title">Connected systems where telehealth improves care</p>
+              <p className="gt-mv-text">Stronger policy, partnerships and local capability.</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Study materials (same sections and wording as the Study materials page) */}
-      <section className="band">
-        <div className="container">
-          <p className="eyebrow">Toolkits &amp; guidance</p>
-          <h2 className="display"><strong>Study</strong> materials</h2>
-          <div className="study-grid">
-            {SECTIONS.map((s) => (
-              <Link key={s.key} href={`/study-materials#${s.key}`} className="card study-card">
-                <IconDisc name={STUDY_ICONS[s.key]?.name ?? "document"} color={STUDY_ICONS[s.key]?.color ?? "rust"} />
-                <span className="study-title">{s.label}</span>
-                <span className="muted small">{s.description}</span>
-                <span className="study-link">Learn more →</span>
+      {/* H-03 What we do */}
+      <section id="what" className="gt-what">
+        <div className="container gt-section">
+          <div className="gt-row-head">
+            <div>
+              <p className="gt-eyebrow-light">What we do</p>
+              <h2>Four connected ways we create progress</h2>
+            </div>
+            <Link href="/about#how" className="gt-row-link">How GTCOP works →</Link>
+          </div>
+          <div className="gt-ways">
+            {WAYS.map((w) => (
+              <Link key={w.no} href={w.href} className="gt-way">
+                <span className="gt-way-no">{w.no} / {w.key}</span>
+                <strong>{w.title}</strong>
+                <span className="gt-way-text">{w.text}</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
+
+      {/* H-04 Latest events, webinars and news: only shown when something is published */}
+      {latest.length > 0 && (
+        <section className="container gt-section">
+          <div className="gt-row-head">
+            <div>
+              <p className="eyebrow">Events, webinars &amp; news</p>
+              <h2>What&apos;s happening</h2>
+            </div>
+            <Link href="/events" className="gt-row-link">All events and webinars →</Link>
+          </div>
+          <div className="gt-news-cards">
+            {latest.map((n) => (
+              <article key={n.id} className="card gt-news-card">
+                <p className="gt-group-tag">
+                  {(n.kind === "event" || n.kind === "webinar") && n.event_date
+                    ? `${n.kind === "webinar" ? "Webinar" : "Event"} · ${fmtDate(n.event_date)}`
+                    : `${n.kind === "blog" ? "Blog" : "News"} · ${fmtDate(n.published_at)}`}
+                </p>
+                <h3>{n.title}</h3>
+                {(n.kind === "event" || n.kind === "webinar") && (n.event_time || n.location) && (
+                  <p className="muted small">{[n.event_time, n.location].filter(Boolean).join(" · ")}</p>
+                )}
+                {n.summary && <p>{n.summary}</p>}
+                {n.kind === "event" || n.kind === "webinar" ? (
+                  <Link href={`/events/${n.id}`}>{n.kind === "webinar" ? "Webinar details →" : "Event details →"}</Link>
+                ) : (
+                  <Link href={n.kind === "blog" ? "/news?show=blog" : "/news?show=news"}>Read more →</Link>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* H-05 Partner network */}
+      <section id="partners" className="gt-partners">
+        <div className="container gt-section">
+          <div className="gt-row-head">
+            <div>
+              <p className="eyebrow">Partner network</p>
+              <h2>Progress is built in partnership</h2>
+            </div>
+            <Link href="/about#partners" className="gt-row-link">All partners →</Link>
+          </div>
+          <PartnerTiles />
+          <p className="gt-partners-note">
+            Together with participating ministries of health and many technical partners across the region.
+          </p>
+        </div>
+      </section>
+
+      {/* H-06 Join band (cream) */}
+      <JoinBand />
     </main>
   );
 }
