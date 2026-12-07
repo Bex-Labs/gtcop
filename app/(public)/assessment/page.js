@@ -1,126 +1,173 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { ROUND1_ASSESSED, ROUND1_SHARED } from "@/lib/coverage";
-import StatTile from "@/components/site/StatTile";
-import ResultsCaution from "@/components/site/ResultsCaution";
+import { getContent } from "@/lib/content";
+import { SECTIONS } from "@/lib/study";
+import IconDisc from "@/components/IconDisc";
+import AfricaMap from "@/components/AfricaMap";
+import { ROUND1_ASSESSED } from "@/lib/coverage";
 
-export const metadata = {
-  title: "Assessment | GTCOP",
-  description:
-    "The Telehealth Policy Maturity Assessment reviews each African country's telehealth policies, guidelines and laws across 11 policy domains on one common framework.",
+// Brand headline style: light text with the key words in bold.
+// Bold = everything after the last comma (or the last two words if there is no comma).
+// The words themselves are never changed.
+function splitHeadline(text) {
+  const i = text.lastIndexOf(",");
+  if (i > 0 && i < text.length - 1) return [text.slice(0, i + 1) + " ", text.slice(i + 1).trim()];
+  const words = text.trim().split(/\s+/);
+  if (words.length < 3) return ["", text];
+  return [words.slice(0, -2).join(" ") + " ", words.slice(-2).join(" ")];
+}
+
+// Study material icons and colours, in the same order as SECTIONS
+const STUDY_ICONS = {
+  matrix: { name: "grid", color: "rust" },
+  metrics: { name: "chart", color: "olive" },
+  recommendations: { name: "clipboard", color: "blue" },
 };
 
-const AU_MEMBER_STATES = 55;
+export const metadata = {
+  title: "Regulatory assessment | GTCOP",
+  description: "Telehealth regulation across Africa in one place: policies, guidelines and laws for each country, and how countries compare on telehealth maturity.",
+};
 
-// The one link to the full results. Until the full page is moved (step 2), it opens the maturity page.
-const FULL_ASSESSMENT_URL = "/maturity";
-
-const STEPS = [
-  { title: "Gather the documents", text: "Policies, guidelines, laws and strategies are collected for each country and kept in the library." },
-  { title: "Score the policy domains", text: "Each domain, from governance to data protection, is scored on the same framework." },
-  { title: "Place on a five-level scale", text: "The scores give an overall level, from Nascent to Advanced, that can be compared over time." },
-];
-
-export default async function AssessmentPage() {
+export default async function AssessmentHome() {
   const supabase = await createClient();
 
-  const [{ data: countries }, { data: levels }, { data: assessments }, { data: areas }] = await Promise.all([
-    supabase.from("countries").select("id").eq("is_visible", true),
-    supabase.from("maturity_levels").select("level, name").order("level"),
-    supabase
-      .from("assessments")
-      .select("country_id, overall_level, round_label")
-      .eq("status", "published")
-      .order("round_label", { ascending: false }),
-    supabase.from("thematic_areas").select("domain_no"),
-  ]);
+  // Visible countries, published documents, rankings and editable text
+  const [{ data: countries }, { data: docs }, { data: levels }, { data: assessments }, { content }] =
+    await Promise.all([
+      supabase
+        .from("countries")
+        .select("id, name, iso_code, region")
+        .eq("is_visible", true)
+        .order("name"),
+      supabase
+        .from("documents")
+        .select("country_id, updated_at")
+        .eq("status", "published"),
+      supabase.from("maturity_levels").select("level, name").order("level"),
+      supabase
+        .from("assessments")
+        .select("country_id, overall_level, overall_score, completeness")
+        .eq("status", "published")
+        .order("round_label", { ascending: false }),
+      getContent(supabase), // G-03: wording set in admin → Site content
+    ]);
 
-  // Latest published result for each visible country
-  const visibleIds = new Set((countries ?? []).map((c) => c.id));
-  const latest = new Map();
-  (assessments ?? []).forEach((a) => {
-    if (visibleIds.has(a.country_id) && !latest.has(a.country_id)) latest.set(a.country_id, a);
+  const countryList = countries ?? [];
+  const docList = docs ?? [];
+  const visibleIds = new Set(countryList.map((c) => c.id));
+
+  // Count published documents per country
+  const counts = {};
+  docList.forEach((d) => {
+    counts[d.country_id] = (counts[d.country_id] || 0) + 1;
   });
 
-  // Figures
-  const assessedCount = ROUND1_ASSESSED.length;
-  const ongoingCount = ROUND1_SHARED.length;
-  const domainCount = new Set((areas ?? []).map((a) => a.domain_no)).size || 11;
-  const round = assessments?.[0]?.round_label || "2026";
+  // Latest published overall level for each visible country
+  const latestLevel = new Map();
+  (assessments ?? []).forEach((a) => {
+    if (visibleIds.has(a.country_id) && !latestLevel.has(a.country_id)) {
+      latestLevel.set(a.country_id, a);
+    }
+  });
+  // For the map: each visible country with its latest level and number of documents
+  const levelName = Object.fromEntries((levels ?? []).map((l) => [l.level, l.name]));
+  // Home page shows 6 countries: those with the most documents first, then A–Z
+  const homeCountries = [...countryList]
+    .sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0) || a.name.localeCompare(b.name))
+    .slice(0, 6);
 
-  // Countries at each maturity level, highest level first
-  const perLevel = (levels ?? [])
-    .map((l) => ({ ...l, count: [...latest.values()].filter((a) => a.overall_level === l.level).length }))
-    .reverse();
-  const withCountries = perLevel.filter((l) => l.count > 0);
-  const empty = perLevel.filter((l) => l.count === 0);
-  const resultCount = withCountries.reduce((sum, l) => sum + l.count, 0);
+  const mapCountries = countryList.map((c) => ({
+    iso: c.iso_code.toUpperCase(),
+    name: c.name,
+    level: latestLevel.get(c.id)?.overall_level ?? null,
+    coreDocs: latestLevel.get(c.id)?.completeness ?? null,
+    score: latestLevel.get(c.id)?.overall_score != null ? Number(latestLevel.get(c.id).overall_score) : null,
+    docs: counts[c.id] || 0,
+  }));
+
+  const [titleLead, titleKey] = splitHeadline(content.home_title);
 
   return (
     <main>
-      {/* AS-01 Page header, with the one link to the full assessment */}
-      <section className="gt-pagehead">
-        <div className="container gt-pagehead-inner">
-          <p className="gt-crumb"><Link href="/">Home</Link> / Assessment</p>
-          <p className="gt-eyebrow-light">Flagship programme</p>
-          <h1>Telehealth Policy Maturity Assessment</h1>
-          <p className="gt-pagehead-intro">
-            One common framework for reviewing each country&apos;s telehealth policies, guidelines and laws across{" "}
-            {domainCount} domains, so countries can see where they stand and learn from each other.
-          </p>
-          <div className="gt-actions gt-pagehead-actions">
-            <Link href={FULL_ASSESSMENT_URL} className="btn gt-btn-white">
-              View the full regulatory assessment →
-            </Link>
+      {/* The regulatory assessment home (as on gtcop.net). Hero text editable in admin → Site content) */}
+      <section className="hero band-alt">
+        <div className="container">
+          <p className="eyebrow">{content.home_eyebrow}</p>
+          <h1 className="display">
+            {titleLead}
+            <strong>{titleKey}</strong>
+          </h1>
+          <p className="hero-text">{content.home_intro}</p>
+
+          <form action="/assessment/search" className="hero-search" role="search">
+            <label htmlFor="q" className="visually-hidden">Search documents or countries</label>
+            <input id="q" name="q" type="search" placeholder="Search documents or countries" />
+            <button className="btn btn-primary">Search</button>
+          </form>
+
+          <div className="hero-actions">
+            <Link href="/assessment/countries" className="btn btn-primary">Browse countries</Link>
+            <Link href="/maturity" className="btn btn-outline">View maturity results</Link>
           </div>
         </div>
       </section>
 
-      {/* AS-02 At a glance */}
-      <section className="container gt-section">
-        <p className="eyebrow">At a glance</p>
-        <h2>Where Africa stands today</h2>
+      {/* Map: round 1 coverage, or published maturity levels */}
+      <section className="band">
+        <div className="container">
+          <h2 className="display"><strong>{ROUND1_ASSESSED.length}</strong> African Union member states assessed</h2>
 
-        <div className="gt-stats">
-          <StatTile value={`${assessedCount} / ${AU_MEMBER_STATES}`} label="African Union member states assessed" />
-          <StatTile value={ongoingCount} label="assessments under way" />
-          <StatTile value={domainCount} label="policy domains scored" />
-          <StatTile value={round} label="assessment round" />
+          <p className="band-intro">
+            Hover over a country for a quick summary, or click it for full details. Switch to &ldquo;Maturity level&rdquo; to see published results.
+          </p>
+          <AfricaMap countries={mapCountries} levels={levelName} />
         </div>
+      </section>
 
-        {resultCount > 0 && (
-          <div className="gt-panel">
-            <p className="gt-side-title">Where the {resultCount} assessed countries stand</p>
-            <div className="gt-levelbar" aria-hidden="true">
-              {withCountries.map((l) => (
-                <span key={l.level} className={`gt-lvl gt-lvl-${l.level}`} style={{ flex: l.count }}>
-                  {l.count >= 3 ? `${l.count} ${l.name}` : l.count}
-                </span>
+      {/* Countries */}
+      <section className="band band-alt">
+        <div className="container">
+          <h2 className="display"><strong>Countries</strong></h2>
+
+          {homeCountries.length === 0 ? (
+            <p className="muted">Countries will appear here soon.</p>
+          ) : (
+            <div className="country-grid">
+              {homeCountries.map((c) => (
+                <Link key={c.id} href={`/assessment/countries/${c.iso_code.toLowerCase()}`} className="card country-card">
+                  <span className="iso-badge" aria-hidden="true">{c.iso_code}</span>
+                  <span>
+                    <span className="country-name">{c.name}</span>
+                    <span className="muted small">{c.region}</span>
+                  </span>
+                  <span className="country-count">
+                    {counts[c.id] || 0} {counts[c.id] === 1 ? "document" : "documents"}
+                  </span>
+                </Link>
               ))}
             </div>
-            <p className="gt-levelbar-key">
-              {withCountries.map((l) => `${l.count} ${l.name}`).join(" · ")}
-              {empty.length > 0 && (
-                <> · No country is at {empty.map((l) => `Level ${l.level} (${l.name})`).join(" or ")} yet.</>
-              )}
-            </p>
-            <ResultsCaution />
-          </div>
-        )}
+          )}
+
+          <p className="band-link band-link-tight">
+            <Link href="/assessment/countries" className="arrow-link">View all countries →</Link>
+          </p>
+        </div>
       </section>
 
-      {/* AS-03 How it works */}
-      <section id="how" className="gt-partners">
-        <div className="container gt-section">
-          <p className="eyebrow">How it works</p>
-          <h2>Three steps for every country</h2>
-          <div className="gt-steps">
-            {STEPS.map((s, i) => (
-              <div key={s.title}>
-                <p className="gt-step-no">Step {i + 1}</p>
-                <strong>{s.title}</strong>
-                <p>{s.text}</p>
-              </div>
+      {/* Study materials (same sections and wording as the Study materials page) */}
+      <section className="band">
+        <div className="container">
+          <p className="eyebrow">Toolkits &amp; guidance</p>
+          <h2 className="display"><strong>Study</strong> materials</h2>
+          <div className="study-grid">
+            {SECTIONS.map((s) => (
+              <Link key={s.key} href={`/assessment/study-materials#${s.key}`} className="card study-card">
+                <IconDisc name={STUDY_ICONS[s.key]?.name ?? "document"} color={STUDY_ICONS[s.key]?.color ?? "rust"} />
+                <span className="study-title">{s.label}</span>
+                <span className="muted small">{s.description}</span>
+                <span className="study-link">Learn more →</span>
+              </Link>
             ))}
           </div>
         </div>

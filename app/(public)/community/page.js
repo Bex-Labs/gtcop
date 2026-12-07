@@ -55,9 +55,6 @@ export default function CommunityPage() {
               Contributors gather their country&apos;s policies, guidelines and laws, check the assessment&apos;s
               findings and keep the country page up to date.
             </p>
-            <p className="gt-who-text">
-              Already a contributor? <Link href="/sign-in">Sign in to your account →</Link>
-            </p>
           </div>
           <div className="gt-mv">
             <p className="gt-side-title">How contributing works</p>
@@ -105,7 +102,7 @@ export default function CommunityPage() {
               Regular online sessions where countries present their progress, working groups share findings and
               members ask questions.
             </p>
-            <Link href="/news" className="gt-row-link">All news and events →</Link>
+            <Link href="/resources?show=events" className="gt-row-link">All events →</Link>
           </div>
           <div className="gt-session">
             <p className="gt-eyebrow-light">Next session</p>

@@ -12,7 +12,7 @@ const JOIN_OPTIONS = [
 ];
 
 // One form component for both forms: kind = "contact" or "join"
-export default function ContactForm({ kind }) {
+export default function ContactForm({ kind, defaultCountry = "" }) {
   const [state, formAction, pending] = useActionState(sendMessage, null);
   const isJoin = kind === "join";
   const id = (name) => `${kind}-${name}`; // unique ids, as both forms are on one page
@@ -56,8 +56,12 @@ export default function ContactForm({ kind }) {
         </div>
         <div>
           <label htmlFor={id("country")}>Country (optional)</label>
-          <select id={id("country")} name="country" defaultValue="">
+          <select id={id("country")} name="country" defaultValue={defaultCountry}>
             <option value="">Choose a country</option>
+            {/* A country from a country page that isn't in the list (e.g. Zanzibar) */}
+            {defaultCountry && !AFRICAN_COUNTRIES.some((c) => c.name === defaultCountry) && (
+              <option value={defaultCountry}>{defaultCountry}</option>
+            )}
             {AFRICAN_COUNTRIES.map((c) => <option key={c.iso} value={c.name}>{c.name}</option>)}
             <option value="Outside Africa">Outside Africa</option>
           </select>

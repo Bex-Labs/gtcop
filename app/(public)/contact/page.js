@@ -6,7 +6,10 @@ export const metadata = {
   description: "Get in touch with the GTCOP secretariat, or ask to join GTCOP as a member, contributor or partner.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }) {
+  // "Join the national group" on a country page sends ?country=Malawi, so the Join form starts with it chosen
+  const { country = "" } = await searchParams;
+
   return (
     <main>
       {/* CJ-01 Page header */}
@@ -38,15 +41,15 @@ export default function ContactPage() {
             <div className="card gt-mv-card">
               <p className="eyebrow">Sharing documents?</p>
               <p className="gt-mv-text">
-                Country contributors can upload documents directly after signing in.{" "}
-                <Link href="/sign-in">Contributor sign in →</Link>
+                Send us a message with the documents you&apos;d like to share, or{" "}
+                <a href="#join">ask to become a country contributor</a>.
               </p>
             </div>
             <div className="card gt-mv-card">
               <p className="eyebrow">Looking for something?</p>
               <p className="gt-mv-text">
-                Try the <Link href="/library">Library</Link> for documents, or the{" "}
-                <Link href="/assessment">Assessment</Link> for country results.
+                Try <Link href="/resources">Resources</Link> for GTCOP&apos;s reports, webinars and blog, or the{" "}
+                <Link href="/assessment">Assessment</Link> for country documents and results.
               </p>
             </div>
           </aside>
@@ -64,7 +67,7 @@ export default function ContactPage() {
                 Tell us a little about yourself and how you&apos;d like to take part. The secretariat will follow up
                 by email.
               </p>
-              <ContactForm kind="join" />
+              <ContactForm kind="join" defaultCountry={country} />
             </div>
             <aside className="gt-contact-side">
               <p className="gt-side-title">Ways to take part</p>

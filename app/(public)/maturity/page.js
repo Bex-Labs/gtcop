@@ -3,11 +3,10 @@ import { createClient } from "@/lib/supabase/server";
 import LevelPill from "@/components/LevelPill";
 import MaturityChart from "@/components/MaturityChart";
 import CompareCountries from "@/components/CompareCountries";
-import AfricaMap from "@/components/AfricaMap";
 import { calculateResult, domainsOf, scoresByCode, LEVELS, BORDERLINE } from "@/lib/maturity";
 
 export const metadata = {
-  title: "Full regulatory assessment | GTCOP",
+  title: "Telehealth policy maturity | GTCOP Assessment",
   description:
     "How well each country's policy and regulatory environment supports telehealth, across the eleven domains of the Telehealth Policy Maturity Assessment Framework.",
 };
@@ -18,7 +17,7 @@ export default async function MaturityPage({ searchParams }) {
   const { view = "az", c = "" } = await searchParams; // view: "az" or "region"; c: countries to compare, e.g. "ng,ke"
   const supabase = await createClient();
 
-  const [{ data: units }, { data: levels }, { data: results }, { data: countries }, { data: docs }] = await Promise.all([
+  const [{ data: units }, { data: levels }, { data: results }] = await Promise.all([
     supabase.from("thematic_areas").select(UNIT_FIELDS).order("sort_order"),
     supabase.from("maturity_levels").select("level, name, description, min_score").order("level"),
     supabase
@@ -29,9 +28,6 @@ export default async function MaturityPage({ searchParams }) {
       .eq("status", "published")
       .eq("countries.is_visible", true)
       .order("round_label", { ascending: false }),
-    // For the map: every visible country, and how many published documents each has
-    supabase.from("countries").select("id, name, iso_code").eq("is_visible", true),
-    supabase.from("documents").select("country_id").eq("status", "published"),
   ]);
 
   const levelName = Object.fromEntries((levels ?? []).map((l) => [l.level, l.name]));
@@ -72,58 +68,28 @@ export default async function MaturityPage({ searchParams }) {
   const lastUpdated = [...latest.values()].map((a) => a.updated_at).filter(Boolean).sort().pop();
   const rounds = [...new Set(rows.map((r) => r.round))];
   const initial = String(c).toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
-  // Map data: one entry per visible country, with its latest result (if any) and document count
-  const docCounts = {};
-  (docs ?? []).forEach((d) => { docCounts[d.country_id] = (docCounts[d.country_id] || 0) + 1; });
-  const mapCountries = (countries ?? []).map((ct) => {
-    const a = latest.get(ct.iso_code);
-    return {
-      iso: ct.iso_code.toUpperCase(),
-      name: ct.name,
-      level: a?.overall_level ?? null,
-      coreDocs: a?.completeness ?? null,
-      score: a?.overall_score != null ? Number(a.overall_score) : null,
-      docs: docCounts[ct.id] || 0,
-    };
-  });
-
   const viewLink = (v) => `/maturity?view=${v}${c ? `&c=${encodeURIComponent(c)}` : ""}`;
 
   return (
-    <main>
-      {/* Page header in the new site style */}
-      <section className="gt-pagehead">
-        <div className="container gt-pagehead-inner">
-          <p className="gt-crumb">
-            <Link href="/">Home</Link> / <Link href="/assessment">Assessment</Link> / Full regulatory assessment
-          </p>
-          {rounds.length > 0 && (
-            <p className="gt-eyebrow-light">
-              {rounds.every((r) => /round|assessment/i.test(r)) ? rounds.join(", ") : `Assessment round ${rounds.join(", ")}`}
-            </p>
-          )}
-          <h1>Full regulatory assessment</h1>
-          <p className="gt-pagehead-intro">
-            How well each country&apos;s policy and regulatory environment supports telehealth, across the eleven domains
-            of the Telehealth Policy Maturity Assessment Framework.
-          </p>
-          {lastUpdated && (
-            <p className="gt-pagehead-updated">
-              Results last updated{" "}
-              {new Date(lastUpdated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
-            </p>
-          )}
-          <nav className="gt-jumpnav" aria-label="On this page">
-            <a href="#map">Map</a>
-            <a href="#results">Results by country</a>
-            <a href="#compare">Compare countries</a>
-            <a href="#how">How scores work</a>
-            <a href="#levels">What the levels mean</a>
-          </nav>
-        </div>
-      </section>
+    <main className="container page">
+      <p className="breadcrumbs"><Link href="/assessment">Home</Link> / Maturity</p>
+      {rounds.length > 0 && (
+        <p className="eyebrow">
+          {rounds.every((r) => /round|assessment/i.test(r)) ? rounds.join(", ") : `Assessment round ${rounds.join(", ")}`}
+        </p>
+      )}
+      <h1 className="display">Telehealth policy <strong>maturity</strong></h1>
+      <p className="muted">
+        How well each country&apos;s policy and regulatory environment supports telehealth, across the eleven domains
+        of the Telehealth Policy Maturity Assessment Framework.
+      </p>
+      {lastUpdated && (
+        <p className="muted small last-updated">
+          Results last updated{" "}
+          {new Date(lastUpdated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+        </p>
+      )}
 
-      <div className="container page">
       <div className="maturity-notes">
         {anyProvisional && (
           <div className="maturity-note note-provisional">
@@ -148,17 +114,6 @@ export default async function MaturityPage({ searchParams }) {
           </span>
         </div>
       </div>
-
-      {/* Map of Africa: coverage and maturity level (moved here from the old homepage) */}
-      <section className="card section-card" id="map">
-        <p className="eyebrow">Map</p>
-        <h2>Coverage and maturity across Africa</h2>
-        <p className="muted">
-          Hover over a country for a quick summary, or click it for full details. Switch to &ldquo;Maturity level&rdquo;
-          to see published results.
-        </p>
-        <AfricaMap countries={mapCountries} levels={levelName} />
-      </section>
 
       {rows.length === 0 ? (
         <div className="card">
@@ -188,7 +143,7 @@ export default async function MaturityPage({ searchParams }) {
           </section>
 
           {/* Every country's overall score on the level bands */}
-          <section className="card section-card" id="results">
+          <section className="card section-card">
             <div className="section-head">
               <div>
                 <p className="eyebrow">By country</p>
@@ -239,7 +194,7 @@ export default async function MaturityPage({ searchParams }) {
         <p className="muted small">Telehealth Policy Maturity Assessment Framework, for the Global Telehealth Community of Practice.</p>
       </section>
 
-      <section className="section" id="levels">
+      <section className="section">
         <h2 className="display">What the <strong>levels mean</strong></h2>
         <ul className="level-legend">
           {(levels ?? []).map((l) => (
@@ -250,7 +205,6 @@ export default async function MaturityPage({ searchParams }) {
           ))}
         </ul>
       </section>
-      </div>
     </main>
   );
 }

@@ -13,27 +13,33 @@ const columns = [
     ],
   },
   {
-    title: "Assessment",
+    title: "Country communities",
+    links: [
+      { href: "/communities", label: "All country communities" },
+      { href: "/contact#join", label: "Start one in your country" },
+    ],
+  },
+  {
+    title: "Regulatory mapping",
     links: [
       { href: "/assessment", label: "Overview" },
-      { href: "/maturity", label: "Full regulatory assessment" },
+      { href: "/assessment/countries", label: "Countries" },
+      { href: "/maturity", label: "Maturity results" },
       { href: "/maturity#compare", label: "Compare countries" },
-      { href: "/countries", label: "Countries" },
     ],
   },
   {
     title: "Resources",
     links: [
-      { href: "/library", label: "Policy library" },
-      { href: "/study-materials", label: "Toolkits" },
-      { href: "/news", label: "News & blog" },
+      { href: "/resources?show=publications", label: "Reports & publications" },
+      { href: "/resources?show=webinars", label: "Webinars" },
+      { href: "/resources?show=events", label: "Events" },
+      { href: "/resources?show=posts", label: "Blog & news" },
     ],
   },
   {
-    title: "Community",
+    title: "Get involved",
     links: [
-      { href: "/events", label: "Events" },
-      { href: "/events?show=webinars", label: "Webinars" },
       { href: "/community#groups", label: "Working groups" },
       { href: "/community#contributors", label: "Contributors" },
       { href: "/contact#join", label: "Join GTCOP" },
@@ -75,7 +81,6 @@ export default function Footer() {
 
       <div className="container site-footer-bottom">
         <span>© {year} Global Telehealth Community of Practice</span>
-        <Link href="/sign-in">Staff and contributor sign-in</Link>
       </div>
     </footer>
   );

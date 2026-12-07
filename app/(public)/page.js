@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { KIND_LABEL, isSession, dateOf, fmtDay } from "@/lib/resources";
 import ConnectionDiagram from "@/components/site/ConnectionDiagram";
 import ConnectionEmblem from "@/components/site/ConnectionEmblem";
 import PartnerTiles from "@/components/site/PartnerTiles";
@@ -7,22 +8,20 @@ import JoinBand from "@/components/site/JoinBand";
 
 // Homepage text. H-10 will move this into Admin → Site content so it can be edited there.
 const TEXT = {
-  label: "One community · many connections",
-  title: "Building connected telehealth ecosystems across Africa",
+  label: "Global Telehealth Community of Practice",
+  title: "Telehealth works better when implementers learn together.",
   intro:
-    "GTCOP convenes governments, health institutions, implementers, technical partners and funders to share practical learning, strengthen policy and improve access to care.",
+    "Since 2023, GTCOP has grown from a global knowledge-sharing network into a platform for country-led telehealth: governments, implementers, researchers and funders learning together and building national communities of practice.",
+  note: "Supporting the WHO Global Initiative on Digital Health",
 };
 
 // What we do: four ways GTCOP creates progress
 const WAYS = [
-  { no: "01", key: "Connect", title: "Build national communities", text: "Bring stakeholders into lasting country conversations.", href: "/community" },
-  { no: "02", key: "Share", title: "Make knowledge useful", text: "Policies, tools and practical lessons in one library.", href: "/library" },
+  { no: "01", key: "Connect", title: "Build national communities", text: "Bring stakeholders into lasting country conversations.", href: "/communities" },
+  { no: "02", key: "Share", title: "Make knowledge useful", text: "Reports, webinars and practical lessons in one place.", href: "/resources" },
   { no: "03", key: "Advance", title: "Strengthen policy", text: "Support quality, responsible telehealth frameworks.", href: "/assessment" },
   { no: "04", key: "Enable", title: "Grow capability", text: "Shared learning and training for health workers.", href: "/community" },
 ];
-
-const fmtDate = (d) =>
-  new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 export default async function Home() {
   // Latest 3 published news posts and events (the row stays hidden when there are none)
@@ -48,9 +47,10 @@ export default async function Home() {
             <h1>{TEXT.title}</h1>
             <p className="gt-hero-intro">{TEXT.intro}</p>
             <div className="gt-actions">
-              <Link href="/about" className="btn btn-gold">Discover GTCOP</Link>
-              <Link href="/assessment" className="btn gt-btn-outline">View policy assessment →</Link>
+              <Link href="/contact#join" className="btn btn-gold">Join the community</Link>
+              <Link href="/resources" className="btn gt-btn-outline">Explore resources</Link>
             </div>
+            <p className="gt-hero-note">{TEXT.note}</p>
           </div>
           <div className="gt-hero-picture">
             <ConnectionDiagram />
@@ -63,24 +63,30 @@ export default async function Home() {
         <div className="gt-who">
           <div className="gt-who-intro">
             <p className="eyebrow">Who we are</p>
-            <h2>A practical community for better telehealth</h2>
-            <p className="gt-who-quote">“A stronger telehealth future starts with the people shaping policy together.”</p>
+            <h2>A global community for country-led telehealth</h2>
+            <p className="gt-who-quote">“Telehealth’s success depends on collective action.”</p>
             <p className="gt-who-text">
-              GTCOP brings governments, health institutions, donors, implementers and researchers together, so
-              lessons from one country help the next.
+              The Global Telehealth Community of Practice (GTCOP) is a dynamic ecosystem where governments, private
+              sector innovators, health care institutions, academia, donors and partners come together to share
+              insights, spark ideas and drive change.
+            </p>
+            <p className="gt-who-text">
+              Launched in November 2023, GTCOP connects national telehealth communities so they can exchange knowledge,
+              support one another and develop the policies that make telehealth work, in line with WHO&apos;s Global
+              Initiative on Digital Health.
             </p>
             <Link href="/about" className="gt-row-link">More about GTCOP →</Link>
           </div>
           <div className="gt-mv">
             <div className="card gt-mv-card">
               <p className="eyebrow">Our mission</p>
-              <p className="gt-mv-title">Help telehealth leaders learn and act together</p>
-              <p className="gt-mv-text">Share useful evidence, tools and country learning.</p>
+              <p className="gt-mv-title">Connect telehealth implementers around the globe to share success stories, foster community and shape the future of telehealth</p>
+              <p className="gt-mv-text">Sharing what works, building national telehealth communities, and developing policies that raise the quality and accessibility of telehealth for everyone.</p>
             </div>
             <div className="card gt-mv-card">
               <p className="eyebrow">Our vision</p>
-              <p className="gt-mv-title">Connected systems where telehealth improves care</p>
-              <p className="gt-mv-text">Stronger policy, partnerships and local capability.</p>
+              <p className="gt-mv-title">A world where governments, health care providers, innovators and donors work seamlessly together to break down barriers in health care</p>
+              <p className="gt-mv-text">So that high-quality, accessible telehealth services become the norm.</p>
             </div>
           </div>
         </div>
@@ -108,34 +114,26 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* H-04 Latest events, webinars and news: only shown when something is published */}
+      {/* H-04 Latest from Resources: only shown when something is published */}
       {latest.length > 0 && (
         <section className="container gt-section">
           <div className="gt-row-head">
             <div>
-              <p className="eyebrow">Events, webinars &amp; news</p>
-              <h2>What&apos;s happening</h2>
+              <p className="eyebrow">Latest from Resources</p>
+              <h2>What&apos;s new</h2>
             </div>
-            <Link href="/events" className="gt-row-link">All events and webinars →</Link>
+            <Link href="/resources" className="gt-row-link">All resources →</Link>
           </div>
           <div className="gt-news-cards">
             {latest.map((n) => (
               <article key={n.id} className="card gt-news-card">
-                <p className="gt-group-tag">
-                  {(n.kind === "event" || n.kind === "webinar") && n.event_date
-                    ? `${n.kind === "webinar" ? "Webinar" : "Event"} · ${fmtDate(n.event_date)}`
-                    : `${n.kind === "blog" ? "Blog" : "News"} · ${fmtDate(n.published_at)}`}
-                </p>
+                <p className="gt-group-tag">{KIND_LABEL[n.kind] ?? "News"} · {fmtDay(dateOf(n))}</p>
                 <h3>{n.title}</h3>
-                {(n.kind === "event" || n.kind === "webinar") && (n.event_time || n.location) && (
+                {isSession(n.kind) && (n.event_time || n.location) && (
                   <p className="muted small">{[n.event_time, n.location].filter(Boolean).join(" · ")}</p>
                 )}
                 {n.summary && <p>{n.summary}</p>}
-                {n.kind === "event" || n.kind === "webinar" ? (
-                  <Link href={`/events/${n.id}`}>{n.kind === "webinar" ? "Webinar details →" : "Event details →"}</Link>
-                ) : (
-                  <Link href={n.kind === "blog" ? "/news?show=blog" : "/news?show=news"}>Read more →</Link>
-                )}
+                <Link href={`/resources/${n.id}`}>{isSession(n.kind) ? "Details →" : "Read more →"}</Link>
               </article>
             ))}
           </div>

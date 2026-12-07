@@ -1,14 +1,18 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import NewsForm from "../NewsForm";
 
-export const metadata = { title: "Add webinar, event or news | Admin" };
+export const metadata = { title: "Add to Resources | Admin" };
 
-export default function NewNewsPage() {
+export default async function NewNewsPage() {
+  const supabase = await createClient();
+  const { data: countries } = await supabase.from("country_communities").select("slug, name").order("name");
+
   return (
     <>
-      <p className="breadcrumbs"><Link href="/admin/news">Events, webinars &amp; news</Link> / Add</p>
-      <h1>Add a webinar, event, news or blog post</h1>
-      <NewsForm />
+      <p className="breadcrumbs"><Link href="/admin/news">Resources</Link> / Add</p>
+      <h1>Add to Resources</h1>
+      <NewsForm countries={countries ?? []} />
     </>
   );
 }
