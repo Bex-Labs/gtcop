@@ -27,7 +27,7 @@ function buildLinks(countries) {
       items: [
         { href: "/communities", label: "All country communities" },
         ...countries.map((c) => ({ href: `/communities/${c.slug}`, label: c.name, note: c.status })),
-        { href: "/contact#join", label: "Start a community in your country" },
+        { href: "/community#join", label: "Start a community in your country" },
       ],
     },
     {
@@ -58,7 +58,7 @@ function buildLinks(countries) {
         { href: "/community#groups", label: "Working groups" },
         { href: "/community#contributors", label: "Contributors" },
         { href: "/community#calls", label: "Community calls" },
-        { href: "/contact#join", label: "Join GTCOP" },
+        { href: "/community#join", label: "Join GTCOP" },
       ],
     },
     {
@@ -66,7 +66,7 @@ function buildLinks(countries) {
       label: "Contact",
       items: [
         { href: "/contact#message", label: "Send a message" },
-        { href: "/contact#join", label: "Join GTCOP" },
+        { href: "/community#join", label: "Join GTCOP" },
       ],
     },
   ];
@@ -82,7 +82,7 @@ function SearchIcon() {
   );
 }
 
-export default function Header({ countries = [] }) {
+export default function Header({ countries = [], utility = {} }) {
   const [open, setOpen] = useState(false);             // is the phone menu open?
   const [openMenu, setOpenMenu] = useState(null);      // which dropdown is open (by its href)
   const [searchOpen, setSearchOpen] = useState(false); // is the search bar open?
@@ -136,8 +136,11 @@ export default function Header({ countries = [] }) {
       {/* Top utility bar (scrolls away; the header below stays at the top) */}
       <div className="gt-utility">
         <div className="container gt-utility-inner">
-          <span className="gt-utility-name">Global Telehealth Community of Practice</span>
-          <span className="gt-utility-tagline">Strengthening telehealth ecosystems through collaboration</span>
+          {/* Words from Admin → Pages → Footer & header → Top bar */}
+          <span className="gt-utility-name">{utility.left ?? "Global Telehealth Community of Practice"}</span>
+          <span className="gt-utility-tagline">
+            {utility.right ?? "Strengthening telehealth ecosystems through collaboration"}
+          </span>
         </div>
       </div>
 
@@ -269,7 +272,7 @@ export default function Header({ countries = [] }) {
                 <span>Search</span>
                 <SearchIcon />
               </button>
-              <Link href="/contact#join" className="btn btn-gold" onClick={closeAll}>
+              <Link href="/community#join" className="btn btn-gold" onClick={closeAll}>
                 Join GTCOP
               </Link>
             </div>

@@ -4,23 +4,35 @@ import { useActionState } from "react";
 import { sendMessage } from "./actions";
 import { AFRICAN_COUNTRIES } from "@/lib/africa";
 
-const JOIN_OPTIONS = [
-  "Member organisation",
+// The choices in "I would like to join as"
+export const JOIN_OPTIONS = [
+  "Country or national institution",
+  "Telehealth network or community",
+  "Funder or partner",
   "Country contributor",
-  "Partner or funder",
   "Individual practitioner",
 ];
 
-// One form component for both forms: kind = "contact" or "join"
-export default function ContactForm({ kind, defaultCountry = "" }) {
+// The tick boxes in "What are you interested in?"
+const INTERESTS = [
+  "Regulation and policy",
+  "Country communities",
+  "Hotlines and kiosks",
+  "AI-enabled tools",
+  "Gender and equity",
+  "Working groups",
+];
+
+// One form component for both forms: kind = "contact" (Contact page) or "join" (Get involved page)
+export default function ContactForm({ kind, defaultCountry = "", defaultJoinAs = "" }) {
   const [state, formAction, pending] = useActionState(sendMessage, null);
   const isJoin = kind === "join";
-  const id = (name) => `${kind}-${name}`; // unique ids, as both forms are on one page
+  const id = (name) => `${kind}-${name}`; // unique ids for each form
 
   if (state?.ok) {
     return (
       <div className="card gt-form gt-form-done" role="status">
-        <h3>{isJoin ? "Thank you for your interest in GTCOP" : "Thank you, your message has been sent"}</h3>
+        <h3>{isJoin ? "Thank you for joining GTCOP" : "Thank you, your message has been sent"}</h3>
         <p>The secretariat will get back to you by email.</p>
       </div>
     );
@@ -40,11 +52,11 @@ export default function ContactForm({ kind, defaultCountry = "" }) {
 
       <div className="gt-form-row">
         <div>
-          <label htmlFor={id("name")}>Your name *</label>
+          <label htmlFor={id("name")}>Full name *</label>
           <input id={id("name")} name="name" autoComplete="name" required />
         </div>
         <div>
-          <label htmlFor={id("email")}>Email *</label>
+          <label htmlFor={id("email")}>Email address *</label>
           <input id={id("email")} name="email" type="email" autoComplete="email" required />
         </div>
       </div>
@@ -70,17 +82,37 @@ export default function ContactForm({ kind, defaultCountry = "" }) {
 
       {isJoin ? (
         <>
-          <label htmlFor={id("join_as")}>I would like to join as *</label>
-          <select id={id("join_as")} name="join_as" defaultValue="">
-            <option value="">Choose one</option>
-            {JOIN_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
-          </select>
+          <div className="gt-form-row">
+            <div>
+              <label htmlFor={id("join_as")}>I would like to join as *</label>
+              <select id={id("join_as")} name="join_as" defaultValue={defaultJoinAs}>
+                <option value="">Choose one</option>
+                {JOIN_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor={id("role")}>Your role (optional)</label>
+              <input id={id("role")} name="role" placeholder="e.g. Digital health lead, Ministry of Health" />
+            </div>
+          </div>
 
-          <label htmlFor={id("role")}>Your role (optional)</label>
-          <input id={id("role")} name="role" placeholder="e.g. Digital health lead, Ministry of Health" />
+          <fieldset className="gi-checks">
+            <legend>What are you interested in?</legend>
+            {INTERESTS.map((t) => (
+              <label key={t} className="gi-check">
+                <input type="checkbox" name="interests" value={t} />
+                <span>{t}</span>
+              </label>
+            ))}
+          </fieldset>
 
           <label htmlFor={id("message")}>Anything you&apos;d like us to know (optional)</label>
-          <textarea id={id("message")} name="message" rows={4} />
+          <textarea id={id("message")} name="message" rows={3} />
+
+          <label className="gi-check gi-updates">
+            <input type="checkbox" name="updates" value="yes" />
+            <span>Send me GTCOP updates: new resources, regulatory updates and community events</span>
+          </label>
         </>
       ) : (
         <>
@@ -96,7 +128,7 @@ export default function ContactForm({ kind, defaultCountry = "" }) {
         We only use your details to reply to you{isJoin ? " and to follow up on your membership" : ""}.
       </p>
       <button className="btn btn-primary" disabled={pending}>
-        {pending ? "Sending…" : isJoin ? "Send my request" : "Send message"}
+        {pending ? "Sending…" : isJoin ? "Join the community" : "Send message"}
       </button>
     </form>
   );

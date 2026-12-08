@@ -1,114 +1,211 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { KIND_LABEL, todayISO } from "@/lib/resources";
+import ContactForm from "../contact/ContactForm";
+import { getSettings, getList, getPageText } from "@/lib/site";
 
 export const metadata = {
-  title: "Community | GTCOP",
+  title: "Get involved | GTCOP",
   description:
-    "GTCOP is its members: country contributors, working groups and the people who join community calls to turn findings into better telehealth policy.",
+    "Join GTCOP as a country, a telehealth network, a funder or partner, or a country contributor. Working groups, community calls and events.",
 };
 
-// Text in [square brackets] is a placeholder: replace it once GTCOP sends the real details.
-const WORKING_GROUPS = [
-  { name: "[Working group name]", focus: "[Focus, e.g. data protection and cross-border data]" },
-  { name: "[Working group name]", focus: "[Focus, e.g. licensing of providers for telehealth]" },
-  { name: "[Working group name]", focus: "[Focus, e.g. community health workers and telehealth]" },
-];
+// If no LinkedIn link is set in Admin → Site settings, the button opens a LinkedIn search for GTCOP
+const LINKEDIN_FALLBACK =
+  "https://www.linkedin.com/search/results/all/?keywords=Global%20Telehealth%20Community%20of%20Practice";
 
-const NEXT_SESSION = {
-  title: "[Session title]",
-  when: "[Date] · [Time, WAT]",
-  where: "Online · Open to members",
+// "?as=country" in the address → the option chosen in "I would like to join as"
+const JOIN_AS = {
+  country: "Country or national institution",
+  network: "Telehealth network or community",
+  partner: "Funder or partner",
+  contributor: "Country contributor",
+  individual: "Individual practitioner",
 };
 
-const STEPS = [
-  { title: "Apply to join", text: "Tell us your country, organisation and role." },
-  { title: "Get your account", text: "The secretariat reviews your application and sets up your contributor sign-in." },
-  { title: "Share documents", text: "Upload documents for your country. The GTCOP team reviews them before they are published." },
-];
 
-export default function CommunityPage() {
+const MONTH = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+export default async function GetInvolvedPage({ searchParams }) {
+  const { country = "", as = "" } = await searchParams;
+  const supabase = await createClient();
+  const today = todayISO();
+
+  // From Admin: Website → Lists (working groups) and Site settings (LinkedIn link)
+  // and the words from Admin → Pages → Get involved
+  const [workingGroups, settings, ways, T] = await Promise.all([
+    getList(supabase, "working_groups"),
+    getSettings(supabase, ["web_linkedin_url"]),
+    getList(supabase, "ways_to_take_part"),
+    getPageText(supabase, "getinvolved"),
+  ]);
+  const steps = T.web_gi_contrib_steps.split("\n").map((l) => l.trim()).filter(Boolean);
+  const linkedinUrl = settings.web_linkedin_url || LINKEDIN_FALLBACK;
+
+  // Coming up: the next 3 published webinars/events. If there are none, show the most recent past one.
+  const cols = "id, kind, title, event_date, event_time, location, summary";
+  const { data: upcoming } = await supabase
+    .from("news_events")
+    .select(cols)
+    .eq("status", "published")
+    .in("kind", ["webinar", "event"])
+    .gte("event_date", today)
+    .order("event_date", { ascending: true })
+    .limit(3);
+
+  let events = upcoming ?? [];
+  let showingPast = false;
+  if (events.length === 0) {
+    const { data: past } = await supabase
+      .from("news_events")
+      .select(cols)
+      .eq("status", "published")
+      .in("kind", ["webinar", "event"])
+      .lt("event_date", today)
+      .order("event_date", { ascending: false })
+      .limit(1);
+    events = past ?? [];
+    showingPast = true;
+  }
+
   return (
     <main>
-      {/* CM-01 Page header */}
+      {/* Page header */}
       <section className="gt-pagehead">
         <div className="container gt-pagehead-inner">
-          <p className="gt-crumb"><Link href="/">Home</Link> / Community</p>
-          <p className="gt-eyebrow-light">Community</p>
-          <h1>The people who do the work</h1>
-          <p className="gt-pagehead-intro">
-            GTCOP is its members: country contributors, working groups and the people who join our community calls
-            to turn findings into better policy.
-          </p>
+          <p className="gt-crumb"><Link href="/">Home</Link> / Get involved</p>
+          <p className="gt-eyebrow-light">Get involved</p>
+          <h1>{T.web_gi_title}</h1>
+          <p className="gt-pagehead-intro">{T.web_gi_intro}</p>
           <div className="gt-actions gt-pagehead-actions">
-            <Link href="/contact#join" className="btn gt-btn-white">Become a contributor</Link>
-            <a href="#calls" className="btn gt-btn-white">Community calls</a>
+            <a href="#join" className="btn gt-btn-white">Join the community</a>
+            <Link href="/communities" className="btn gt-btn-white">See country communities</Link>
           </div>
         </div>
       </section>
 
-      {/* Country contributors */}
-      <section id="contributors" className="container gt-section gt-anchor">
-        <div className="gt-who">
-          <div className="gt-who-intro">
-            <p className="eyebrow">Country contributors</p>
-            <h2>Experts who keep each country current</h2>
-            <p className="gt-who-text">
-              Contributors gather their country&apos;s policies, guidelines and laws, check the assessment&apos;s
-              findings and keep the country page up to date.
-            </p>
-          </div>
-          <div className="gt-mv">
-            <p className="gt-side-title">How contributing works</p>
-            {STEPS.map((s, i) => (
-              <div key={s.title} className="gt-numstep">
-                <span className="gt-numstep-no" aria-hidden="true">{i + 1}</span>
-                <span>
-                  <strong>{s.title}</strong>
-                  <span className="gt-numstep-text">{s.text}</span>
-                </span>
-              </div>
-            ))}
-          </div>
+      {/* Ways to take part */}
+      <section id="ways" className="container gt-section gt-anchor">
+        <p className="eyebrow">Ways to take part</p>
+        <h2>{T.web_gi_ways_heading}</h2>
+        <div className="gi-ways">
+          {ways.map((w) => (
+            <div key={w.id} className="card gi-way">
+              <h3>{w.title}</h3>
+              <p>{w.text}</p>
+              <Link href={w.join_as ? `/community?as=${w.join_as}#join` : "/community#join"} scroll={false}>
+                {w.link || "Join the community"} →
+              </Link>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Working groups */}
-      <section id="groups" className="gt-partners gt-anchor">
-        <div className="container gt-section">
-          <p className="eyebrow">Working groups</p>
-          <h2>Small groups, one question at a time</h2>
-          <p className="gt-intro gt-intro-gap">
-            Each group takes on one policy domain or question and reports back to the whole community.
-          </p>
-          <div className="gt-groups">
-            {WORKING_GROUPS.map((g, i) => (
-              <div key={i} className="card gt-group">
-                <p className="gt-group-tag">Working group</p>
-                <h3>{g.name}</h3>
-                <p>{g.focus}</p>
-                <Link href="/contact#join">Take part →</Link>
-              </div>
-            ))}
+      {/* Working groups (Admin → Lists → Working groups). Hidden when the list is empty. */}
+      {workingGroups.length > 0 && (
+        <section id="groups" className="gt-partners gt-anchor">
+          <div className="container gt-section">
+            <p className="eyebrow">Working groups</p>
+            <h2>{T.web_gi_groups_heading}</h2>
+            <p className="gt-intro gt-intro-gap">{T.web_gi_groups_intro}</p>
+            <div className="gt-groups">
+              {workingGroups.map((g) => (
+                <div key={g.id} className="card gt-group">
+                  <p className="gt-group-tag">Working group</p>
+                  <h3>{g.name}</h3>
+                  {g.focus && <p>{g.focus}</p>}
+                  <a href={g.link || "#join"}>Take part →</a>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Community calls */}
+      {/* Coming up: from Admin → Resources */}
       <section id="calls" className="container gt-section gt-anchor">
-        <div className="gt-who">
-          <div className="gt-who-intro">
-            <p className="eyebrow">Community calls</p>
-            <h2>Meet, share and discuss</h2>
-            <p className="gt-who-text">
-              Regular online sessions where countries present their progress, working groups share findings and
-              members ask questions.
-            </p>
-            <Link href="/resources?show=events" className="gt-row-link">All events →</Link>
+        <div className="gi-head">
+          <div>
+            <p className="eyebrow">{showingPast ? "Most recent" : "Coming up"}</p>
+            <h2>{T.web_gi_calls_heading}</h2>
           </div>
-          <div className="gt-session">
-            <p className="gt-eyebrow-light">Next session</p>
-            <h3>{NEXT_SESSION.title}</h3>
-            <p>{NEXT_SESSION.when} · {NEXT_SESSION.where}</p>
-            <Link href="/contact#join" className="btn gt-btn-white">Register interest</Link>
+          <Link href="/resources?show=events" className="gt-row-link">All events and webinars →</Link>
+        </div>
+
+        {events.length === 0 ? (
+          <p className="muted">New community calls and events will be announced here.</p>
+        ) : (
+          <div className="gi-events">
+            {events.map((e) => {
+              const [y, m, d] = (e.event_date ?? "").split("-");
+              return (
+                <Link key={e.id} href={`/resources/${e.id}`} className="card gi-event">
+                  <span className="gi-event-date" aria-hidden="true">
+                    {showingPast ? (
+                      <><strong>{y}</strong><span>Past</span></>
+                    ) : (
+                      <><strong>{Number(d)}</strong><span>{MONTH[Number(m) - 1]}</span><small>{y}</small></>
+                    )}
+                  </span>
+                  <span className="gi-event-text">
+                    <span className={`gi-tag gi-tag-${e.kind}`}>{KIND_LABEL[e.kind]}</span>
+                    <strong>{e.title}</strong>
+                    <span className="muted small">
+                      {[e.location, e.event_time].filter(Boolean).join(" · ") || e.summary}
+                    </span>
+                    <span className="gi-event-more">{showingPast ? "Read the summary" : "Details and registration"} →</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Join form */}
+      <section id="join" className="gt-partners gt-anchor">
+        <div className="container gt-section">
+          <div className="gt-contact">
+            <div className="gt-contact-main">
+              <p className="eyebrow">Join GTCOP</p>
+              <h2>{T.web_gi_join_heading}</h2>
+              <p className="gt-intro gt-intro-gap">{T.web_gi_join_intro}</p>
+              {/* key: if the page is opened again with a different ?as= or ?country=, the form starts fresh */}
+              <ContactForm
+                key={`${as}-${country}`}
+                kind="join"
+                defaultCountry={country}
+                defaultJoinAs={JOIN_AS[as] ?? ""}
+              />
+            </div>
+
+            <aside className="gt-contact-side">
+              <div className="gi-side gi-side-dark">
+                <h3>{T.web_gi_linkedin_heading}</h3>
+                <p>{T.web_gi_linkedin_text}</p>
+                <a href={linkedinUrl} className="btn gt-btn-white" target="_blank" rel="noopener noreferrer">
+                  Open LinkedIn <span aria-hidden="true">→</span>
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </div>
+
+              <div id="contributors" className="card gi-side gi-side-gold gt-anchor">
+                <h3>{T.web_gi_contrib_heading}</h3>
+                <p>{T.web_gi_contrib_text}</p>
+                {steps.length > 0 && (
+                  <ol>
+                    {steps.map((st) => <li key={st}>{st}</li>)}
+                  </ol>
+                )}
+                <Link href="/assessment">See the regulatory mapping →</Link>
+              </div>
+
+              <div className="card gi-side">
+                <h3>{T.web_gi_question_heading}</h3>
+                <p>{T.web_gi_question_text}</p>
+                <Link href="/contact">Contact us →</Link>
+              </div>
+            </aside>
           </div>
         </div>
       </section>

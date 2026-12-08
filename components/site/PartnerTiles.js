@@ -1,26 +1,35 @@
-// Main partners, shown as name tiles until real logos arrive (AD-03).
-// Used on the homepage and the About page, so the list only lives here.
-// Names and roles still to be confirmed with GTCOP.
+// Partner tiles, used on the homepage and the About page.
+// The partners come from Admin → Lists → Partners (the page passes them in).
+// With a logo, the tile shows the logo; without one, it shows the name.
 
-export const PARTNERS = [
-  { name: "VillageReach", role: "Core partner" },
-  { name: "World Health Organization", role: "Core partner" },
-  { name: "Geneva Digital Health Hub", role: "Core partner" },
-  { name: "ISfTeH", role: "Core partner" },
-  { name: "Gates Foundation", role: "Funder" },
-  { name: "Skoll Foundation", role: "Funder" },
-  { name: "WHO AFRO", role: "Collaborator" },
-];
-
-export default function PartnerTiles() {
+export default function PartnerTiles({ partners = [] }) {
   return (
     <ul className="gt-logos">
-      {PARTNERS.map((p) => (
-        <li key={p.name}>
-          <strong>{p.name}</strong>
-          <span>{p.role}</span>
-        </li>
-      ))}
+      {partners.map((p) => {
+        const inside = (
+          <>
+            {p.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.logo} alt={p.name} className="gt-logo-img" loading="lazy" />
+            ) : (
+              <strong>{p.name}</strong>
+            )}
+            {p.role && <span>{p.role}</span>}
+          </>
+        );
+        return (
+          <li key={p.id ?? p.name} className={p.logo ? "has-logo" : undefined}>
+            {p.website ? (
+              <a href={p.website} target="_blank" rel="noopener noreferrer" className="gt-logo-link">
+                {inside}
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              inside
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

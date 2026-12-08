@@ -5,12 +5,24 @@ import { createClient } from "@/lib/supabase/server";
 const clean = (v, max = 200) => String(v ?? "").trim().slice(0, max);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Saves a Contact or Join message. Used by both forms on the Contact page.
+// Saves a Contact message (Contact page) or a Join request (Get involved page).
 export async function sendMessage(prevState, formData) {
   // Spam trap: a hidden field people never see. Bots fill it in; we quietly ignore those.
   if (clean(formData.get("website"))) return { ok: true };
 
   const kind = formData.get("kind") === "join" ? "join" : "contact";
+
+  // For Join requests, the tick boxes are added to the message so the secretariat sees them in Admin → Messages
+  let message = clean(formData.get("message"), 5000);
+  if (kind === "join") {
+    const interests = formData.getAll("interests").map((v) => clean(v, 60)).filter(Boolean);
+    const extra = [
+      interests.length ? `Interested in: ${interests.join(", ")}` : "",
+      formData.get("updates") === "yes" ? "Send me GTCOP updates: Yes" : "Send me GTCOP updates: No",
+    ].filter(Boolean);
+    message = [message, ...extra].filter(Boolean).join("\n\n");
+  }
+
   const row = {
     kind,
     name: clean(formData.get("name")),
@@ -20,7 +32,7 @@ export async function sendMessage(prevState, formData) {
     role: clean(formData.get("role")) || null,
     join_as: kind === "join" ? clean(formData.get("join_as"), 100) || null : null,
     subject: kind === "contact" ? clean(formData.get("subject")) || null : null,
-    message: clean(formData.get("message"), 5000) || null,
+    message: message || null,
   };
 
   // Check the required fields

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
+import { createClient } from "@/lib/supabase/server";
+import { getPageText } from "@/lib/site";
 
 // Footer sitemap: every section of the site, so nothing is hard to find (F-03)
 const columns = [
@@ -16,7 +18,7 @@ const columns = [
     title: "Country communities",
     links: [
       { href: "/communities", label: "All country communities" },
-      { href: "/contact#join", label: "Start one in your country" },
+      { href: "/community#join", label: "Start one in your country" },
     ],
   },
   {
@@ -42,13 +44,16 @@ const columns = [
     links: [
       { href: "/community#groups", label: "Working groups" },
       { href: "/community#contributors", label: "Contributors" },
-      { href: "/contact#join", label: "Join GTCOP" },
+      { href: "/community#join", label: "Join GTCOP" },
     ],
   },
 ];
 
-export default function Footer() {
+export default async function Footer() {
   const year = new Date().getFullYear();
+  // Words from Admin → Pages → Footer & header
+  const supabase = await createClient();
+  const T = await getPageText(supabase, "site");
 
   return (
     <footer className="site-footer">
@@ -64,7 +69,7 @@ export default function Footer() {
               style={{ height: 56, width: "auto" }}
             />
           </Link>
-          <p>Assess. Share. Convene. Better telehealth policy, built together.</p>
+          <p>{T.web_site_footer_text}</p>
         </div>
 
         {columns.map((col) => (
@@ -80,7 +85,7 @@ export default function Footer() {
       </div>
 
       <div className="container site-footer-bottom">
-        <span>© {year} Global Telehealth Community of Practice</span>
+        <span>© {year} {T.web_site_footer_name}</span>
       </div>
     </footer>
   );
