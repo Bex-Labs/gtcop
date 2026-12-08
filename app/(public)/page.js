@@ -275,7 +275,7 @@ export default async function Home() {
           <div className="gt-row-head">
             <div>
               <p className="eyebrow">Events and webinars</p>
-              <h2>{showingPast ? "Most recent" : T.web_home_events_heading}</h2>
+              <h2>{showingPast && events.length > 0 ? "Most recent" : T.web_home_events_heading}</h2>
             </div>
             <Link href="/resources?show=events" className="gt-row-link">All events and webinars →</Link>
           </div>
