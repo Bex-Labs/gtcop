@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisplayTitle from "@/components/site/DisplayTitle";
 import { createClient } from "@/lib/supabase/server";
 import { KIND_LABEL, dateOf, fmtDay, todayISO } from "@/lib/resources";
 import { statusClass, statusText } from "@/lib/communities";
@@ -103,7 +104,7 @@ export default async function Home() {
               <ConnectionEmblem />
               <p className="gt-eyebrow-light">{T.web_home_label}</p>
             </div>
-            <h1>{T.web_home_title}</h1>
+            <DisplayTitle text={T.web_home_title} />
             <p className="gt-hero-intro">{T.web_home_intro}</p>
             <div className="gt-actions">
               <SmartLink href={T.web_home_btn1_link} className="btn btn-gold">{T.web_home_btn1_text}</SmartLink>

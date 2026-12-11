@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisplayTitle from "@/components/site/DisplayTitle";
 import { createClient } from "@/lib/supabase/server";
 import { KIND_LABEL, todayISO } from "@/lib/resources";
 import ContactForm from "../contact/ContactForm";
@@ -75,7 +76,7 @@ export default async function GetInvolvedPage({ searchParams }) {
         <div className="container gt-pagehead-inner">
           <p className="gt-crumb"><Link href="/">Home</Link> / Get involved</p>
           <p className="gt-eyebrow-light">Get involved</p>
-          <h1>{T.web_gi_title}</h1>
+          <DisplayTitle text={T.web_gi_title} />
           <p className="gt-pagehead-intro">{T.web_gi_intro}</p>
           <div className="gt-actions gt-pagehead-actions">
             <a href="#join" className="btn gt-btn-white">Join the community</a>

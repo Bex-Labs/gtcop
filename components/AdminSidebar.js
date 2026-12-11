@@ -16,6 +16,7 @@ const ADMIN_ITEMS = [
   { href: "/admin/news", label: "Resources" },
   { href: "/admin/communities", label: "Country communities" },
   { href: "/admin/messages", label: "Messages" },
+  { href: "/admin/feedback", label: "Feedback" },
 
   { group: "Regulatory mapping" },
   { href: "/admin/documents", label: "Documents" },

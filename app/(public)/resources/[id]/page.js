@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import RichText from "@/components/site/RichText";
+import FeedbackBox from "@/components/site/FeedbackBox";
 import {
   KIND_LABEL, PUBLICATION_KINDS, sectionOf, isSession, dateOf,
   todayISO, fmtDay, isId, formatSize, pdfUrl, imageUrl,
@@ -91,6 +92,10 @@ export default async function ResourceDetailPage({ params }) {
             </div>
           </div>
         </div>
+        {/* The two feedback questions (answers go to Admin → Feedback) */}
+        <div className="container fb-wrap">
+          <FeedbackBox itemId={r.id} noun={KIND_LABEL[r.kind].toLowerCase()} />
+        </div>
       </main>
     );
   }
@@ -161,6 +166,9 @@ export default async function ResourceDetailPage({ params }) {
           {!upcoming && !r.body && !hasReport && !r.recording_url && (
             <p className="muted">The summary and report for this {name} will be added soon.</p>
           )}
+
+          {/* After it has taken place: the two feedback questions (answers go to Admin → Feedback) */}
+          {!upcoming && <FeedbackBox itemId={r.id} noun={name} />}
         </div>
 
         <aside className="gt-evdetail-side">

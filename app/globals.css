@@ -3195,3 +3195,289 @@ h2.display { font-size: clamp(28px, 3vw, 38px); margin: 4px 0 24px; }
 .country-card:hover,
 .study-card:hover,
 .stat-link:hover { --edge: var(--rust); }
+
+/* ===== Feedback: the two questions, and Admin → Feedback ===== */
+.fb-wrap { padding-bottom: 72px; }
+.fb-box {
+  --cut: 18px;
+  position: relative;
+  max-width: 900px; margin-top: 32px; padding: 36px 40px;
+  background: var(--cream-dark); border: 1px solid var(--border); border-left: 4px solid var(--brown);
+}
+.fb-box h2 { margin: 0 0 8px; font-size: 30px; }
+.fb-intro { margin: 0 0 18px; color: #4A5560; }
+.fb-box label { margin-top: 16px; }
+.fb-box textarea, .fb-box input:not([type="hidden"]) { background: var(--white); }
+.fb-who { max-width: 440px; }
+.fb-box .btn { margin-top: 22px; }
+.fb-note { margin: 12px 0 0; }
+.fb-done { max-width: 900px; margin-top: 32px; padding: 16px 20px; background: #EEF3E2; border: 1px solid #C9D9A8; }
+
+.fb-stats { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+.fb-stats .card { flex: 1 1 180px; display: flex; flex-direction: column; padding: 18px 20px; }
+.fb-stats strong { font-size: 34px; line-height: 1.1; color: var(--brown); }
+.fb-stats span { color: #5C6670; }
+.fb-filters input[type="search"] { flex: 1 1 280px; }
+.fb-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 8px; }
+.fb-answers { flex: 1.4 1 480px; }
+.fb-answers h2, .fb-items h2 { margin: 0 0 12px; font-size: 20px; }
+.fb-answer { padding: 18px 22px; margin-bottom: 12px; }
+.fb-answer-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-bottom: 10px; }
+.fb-answer p { margin: 0 0 6px; }
+.fb-label { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5C6670; }
+.fb-tag { background: #E1ECEF; color: var(--brown); }
+.fb-delete { color: #A1251B; font-size: 14px; }
+.fb-items { flex: 1 1 340px; padding: 16px 18px; }
+
+/* ===== Corporate pages in the regulatory mapping colours =====
+   Light cream banners with dark text, a gold label with a teal line in front,
+   thin + bold titles, teal buttons, and charcoal (not teal) dark bands. */
+
+/* Top banner (homepage) and page headers: cream, dark text */
+.gt-hero,
+.gt-pagehead {
+  background: var(--cream);
+  color: var(--text);
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+}
+.gt-hero h1,
+.gt-pagehead h1 { color: var(--text); }
+.gt-hero h1.display,
+.gt-pagehead h1.display { font-weight: 300; letter-spacing: -0.01em; }
+.gt-hero h1.display strong,
+.gt-pagehead h1.display strong { font-weight: 700; }
+.gt-hero-intro,
+.gt-pagehead-intro { color: #4A5560; }
+.gt-hero-note,
+.gt-pagehead-updated { color: #5C6670; }
+.gt-crumb { color: #5C6670; }
+.gt-crumb a { color: var(--text); }
+
+/* The small label: dark gold, with a short teal line in front (like the regulatory mapping) */
+:is(.gt-hero, .gt-pagehead) .gt-eyebrow-light {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #7A6230;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+:is(.gt-hero, .gt-pagehead) .gt-eyebrow-light::before { content: none; }
+.gt-hero .gt-emblem { display: none; }
+
+/* The network picture sits in a teal panel with the gold corner bracket */
+.gt-hero-picture { position: relative; background: var(--brown); padding: 24px; }
+.gt-hero-picture::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 64px;
+  height: 64px;
+  border-top: 6px solid var(--gold);
+  border-right: 6px solid var(--gold);
+  pointer-events: none;
+}
+
+/* Buttons in the banners: teal, and teal outline (the same as the regulatory mapping) */
+:is(.gt-hero, .gt-pagehead) :is(.btn, .btn-gold, .gt-btn-gold, .gt-btn-white, .btn-primary) {
+  background: var(--rust);
+  color: var(--white);
+  border: 0;
+}
+:is(.gt-hero, .gt-pagehead) :is(.btn, .btn-gold, .gt-btn-gold, .gt-btn-white, .btn-primary):hover {
+  background: var(--rust-dark);
+  color: var(--white);
+}
+:is(.gt-hero, .gt-pagehead) :is(.gt-btn-outline, .btn-outline) {
+  background: transparent;
+  color: var(--rust);
+  border: 2px solid var(--rust);
+}
+:is(.gt-hero, .gt-pagehead) :is(.gt-btn-outline, .btn-outline):hover { background: #E1ECEF; color: var(--rust-dark); }
+
+/* Search box in the Resources header */
+.gt-pagehead .gt-libsearch input { border: 2px solid var(--charcoal); background: var(--white); }
+
+/* Resources section tabs in the header */
+.gt-pagehead .gt-bigtabs a { color: var(--brown); border-color: var(--border); background: var(--white); }
+.gt-pagehead .gt-bigtabs a:hover { background: #E1ECEF; }
+.gt-pagehead .gt-bigtabs a.is-current { background: var(--brown); color: var(--white); border-color: var(--brown); }
+
+/* "Switch country" bar on country pages */
+.gt-pagehead .cc-switch > span,
+.gt-pagehead .cc-switch label { color: #5C6670; }
+.gt-pagehead .cc-switch a { color: var(--brown); border-color: var(--border); background: var(--white); }
+.gt-pagehead .cc-switch a:hover { background: #E1ECEF; }
+.gt-pagehead .cc-switch a.is-current { background: var(--brown); color: var(--white); border-color: var(--brown); }
+.gt-pagehead .cc-switch select { border: 1px solid var(--border); }
+.gt-pagehead .cc-status-light.cc-status-operational { background: var(--brown); color: var(--white); }
+
+/* Dark bands (What we do, Regulatory mapping on the homepage): charcoal, like the stats band */
+.gt-what { background: var(--charcoal); }
+/* Outline buttons in the banners: the line follows the cut corner again */
+:is(.gt-hero, .gt-pagehead) .btn-outline::after { display: block; }
+
+/* ===== One design all through: the corporate pages follow the regulatory mapping =====
+   (beige banners, cream page, charcoal headings, white cards with the cut corner,
+   small uppercase teal arrow links, teal buttons with a white outline partner) */
+
+/* No extra bar above the menu: the header is just the teal menu, like the regulatory mapping */
+.gt-utility { display: none; }
+
+/* Banners and page headers: the darker cream (beige) of the regulatory mapping hero */
+.gt-hero,
+.gt-pagehead { background: var(--cream-dark); border-bottom: 0; }
+.gt-hero h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 1.1; }
+:is(.gt-hero, .gt-pagehead) .gt-eyebrow-light { font-size: 13px; letter-spacing: 0.08em; color: #7A6230; }
+
+/* Sections: cream page with beige bands, never plain white */
+.gt-partners,
+.hm-why,
+.hm-stats { background: var(--cream); }
+.hm-res-band { background: var(--cream-dark); border-top: 0; }
+#groups.gt-partners,
+#join.gt-partners,
+.gt-join { background: var(--cream-dark); }
+
+/* Headings and card titles in charcoal (teal is kept for links and buttons) */
+.gt-section h2,
+.gt-mv-title,
+.gt-cats a strong,
+.rs-choice strong,
+.gi-way h3,
+.gi-side h3,
+.gi-event-text strong,
+.hm-cc-top strong,
+.hm-res-card strong,
+.find-title,
+.gt-form-done h3,
+.hm-stat strong,
+.fb-stats strong { color: var(--text); }
+/* …but white on the dark bands */
+:is(.gt-what, .hm-join, .gi-side-dark, .gt-contrib, .rs-featured, .cc-cta, .gt-session, .gt-cta) :is(h2, h3, strong) { color: var(--white); }
+
+/* Arrow links in the regulatory mapping style: small, bold, uppercase, teal ("VIEW ALL COUNTRIES →") */
+.gt-row-link,
+.hm-more,
+.gi-way a,
+.gi-event-more,
+.gi-side a:not(.btn),
+.gt-group a,
+.rs-card-more,
+.gt-evgo,
+.cc-card-foot strong {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rust);
+  text-decoration: none;
+}
+.gt-row-link:hover,
+.gi-way a:hover,
+.gi-side a:not(.btn):hover,
+.gt-group a:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* On the dark bands they stay white */
+:is(.gt-what, .hm-join, .gi-side-dark, .gt-contrib, .cc-cta, .gt-cta) :is(.gt-row-link, .hm-join-link, a:not(.btn)) {
+  color: var(--white);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Outline buttons on light backgrounds: white inside, teal edge (like "VIEW MATURITY RESULTS") */
+:is(.gt-hero, .gt-pagehead) :is(.gt-btn-outline, .btn-outline),
+.gt-btn-outline { background: var(--white); }
+:is(.gt-what, .hm-join, .gi-side-dark, .gt-contrib, .rs-featured, .cc-cta, .gt-session, .gt-cta) :is(.gt-btn-outline, .btn-outline) { background: transparent; }
+
+/* Numbers under "Why a community of practice": large and light, like the regulatory mapping stats */
+.hm-stat strong { font-weight: 300; }
+.hm-stat { border-left-color: var(--rust); }
+
+/* Figures in the page header (e.g. "3 communities meeting regularly"):
+   small white boxes with a teal number, readable on the beige header */
+.gt-pagehead .gt-head-figures { gap: 12px; margin-top: 28px; }
+.gt-pagehead .gt-head-figures p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--rust);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.gt-pagehead .gt-head-figures strong { color: var(--rust); font-size: 30px; line-height: 1; margin-right: 0; }
+
+/* ===== Bold box outlines all through the site (option A: 2px charcoal) =====
+   Every box gets a 2px charcoal border on all sides, and the line along the cut corner
+   is 2px charcoal too. Coloured top or left accent lines (gold, teal) are kept. */
+.card,
+.gt-mv-card,
+.gt-serve-card,
+.gt-toolkit,
+.gt-news-card,
+.gt-evbox,
+.gt-evside,
+.gt-lesson,
+.gt-cats a,
+.rs-choice,
+.rs-card,
+.cc-card,
+.cc-main,
+.cc-box,
+.gt-logos li,
+.fb-box,
+.fb-done {
+  border-style: solid;
+  border-width: 2px;
+  border-color: var(--text);
+}
+.gt-logos li { border-style: solid; }
+
+/* Keep the coloured accent lines */
+.gt-mv-card,
+.gt-toolkit,
+.gt-evside,
+.rs-choice,
+.cc-box,
+.gi-way,
+.gi-side-gold,
+.lists-edit { border-top: 4px solid var(--gold); }
+.gt-serve-card,
+.gt-news-card,
+.gt-evbox,
+.gt-lesson,
+.gt-cats a,
+.cc-main { border-top: 4px solid var(--brown); }
+.cc-card { border-top-width: 4px; }
+.cc-card-operational { border-top-color: var(--brown); }
+.cc-card-initiated { border-top-color: var(--gold); }
+.pages-section { border-left: 4px solid var(--gold); }
+.fb-box { border-left: 4px solid var(--brown); }
+.fb-done { border-color: #6E8F3A; }
+.rs-choice.is-current { border-color: var(--brown); }
+
+/* Dark boxes keep their own colour as the outline */
+.gi-side-dark { border-color: var(--brown); }
+
+/* The line along the cut corner: 2px, in the box's outline colour */
+:root { --edge-default: var(--text); }
+.card::after,
+.rs-choice::after,
+.rs-card::after,
+.cc-card::after,
+.cc-main::after,
+.cc-box::after,
+.gt-cats a::after {
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(to bottom right, transparent calc(50% - 2.5px), var(--edge, var(--edge-default)) calc(50% - 2.5px), var(--edge, var(--edge-default)) 50%, transparent 50%);
+}
+.gi-side-dark { --edge: var(--brown); }
+.rs-choice.is-current { --edge: var(--brown); }

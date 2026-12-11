@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisplayTitle from "@/components/site/DisplayTitle";
 import PartnerTiles from "@/components/site/PartnerTiles";
 import JoinBand from "@/components/site/JoinBand";
 import { createClient } from "@/lib/supabase/server";
@@ -38,7 +39,7 @@ export default async function AboutPage() {
         <div className="container gt-pagehead-inner">
           <p className="gt-crumb"><Link href="/">Home</Link> / About</p>
           <p className="gt-eyebrow-light">About GTCOP</p>
-          <h1>{A.web_about_title}</h1>
+          <DisplayTitle text={A.web_about_title} />
           <p className="gt-pagehead-intro">{A.web_about_intro}</p>
         </div>
       </section>

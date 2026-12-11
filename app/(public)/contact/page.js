@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DisplayTitle from "@/components/site/DisplayTitle";
 import ContactForm from "./ContactForm";
 import { createClient } from "@/lib/supabase/server";
 import { getPageText } from "@/lib/site";
@@ -22,7 +23,7 @@ export default async function ContactPage({ searchParams }) {
         <div className="container gt-pagehead-inner">
           <p className="gt-crumb"><Link href="/">Home</Link> / Contact</p>
           <p className="gt-eyebrow-light">Contact</p>
-          <h1>{T.web_contact_title}</h1>
+          <DisplayTitle text={T.web_contact_title} />
           <p className="gt-pagehead-intro">{T.web_contact_intro}</p>
         </div>
       </section>
