@@ -72,7 +72,7 @@ export default async function MaturityPage({ searchParams }) {
 
   return (
     <main className="container page">
-      <p className="breadcrumbs"><Link href="/">Home</Link> / Maturity</p>
+      <p className="breadcrumbs"><Link href="/assessment">Home</Link> / Maturity</p>
       {rounds.length > 0 && (
         <p className="eyebrow">
           {rounds.every((r) => /round|assessment/i.test(r)) ? rounds.join(", ") : `Assessment round ${rounds.join(", ")}`}
