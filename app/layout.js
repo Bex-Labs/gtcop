@@ -8,13 +8,13 @@ const sourceSans = Source_Sans_3({
   display: "swap",
 });
 
-// Text shown in the browser tab and in search results / shared links
+// Text shown in the browser tab, in Google results and when the site is shared.
+// (Pages that set their own title, e.g. "About | GTCOP", use theirs instead.)
 export const metadata = {
-  title: "GTCOP Telehealth Regulatory Assessment",
+  metadataBase: new URL("https://www.gtcop.net"),
+  title: "GTCOP | Global Telehealth Community of Practice",
   description:
-    "Telehealth policy documents and maturity results for African countries, from the GTCOP regulatory assessment.",
-  // PREVIEW ONLY: keeps the test site out of Google. Delete this comment and the robots line at launch.
-  robots: { index: false, follow: false },
+    "GTCOP connects governments, implementers, researchers and funders to build country-led telehealth: national communities of practice, resources, and telehealth regulatory mapping across Africa.",
 };
 
 export default function RootLayout({ children }) {
