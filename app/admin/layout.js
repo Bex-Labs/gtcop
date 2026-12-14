@@ -4,7 +4,7 @@ import AdminSidebar from "@/components/AdminSidebar";
 import SignOutButton from "@/components/SignOutButton";
 import InactivityTimer from "@/components/InactivityTimer";
 
-export const metadata = { title: "Admin | GTCOP Assessment" };
+export const metadata = { title: "Admin | GTCOP" };
 
 export default async function AdminLayout({ children }) {
   const supabase = await createClient();
@@ -30,6 +30,14 @@ export default async function AdminLayout({ children }) {
         </div>
       </main>
     );
+  }
+
+  // Two-factor authentication: admins must enter the 6-digit code from their app.
+  // aal1 = password only, aal2 = password + code.
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== "aal2") {
+    // Already set up → ask for the code. Not set up yet → set it up first.
+    redirect(aal?.nextLevel === "aal2" ? "/mfa/verify" : "/mfa/setup");
   }
 
   return (
