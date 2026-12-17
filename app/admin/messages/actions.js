@@ -4,9 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-// Mark a message as read or new
+const STATUSES = ["new", "read", "spam"];
+
+// Mark a message as read, new, spam or "not spam" (= new)
 export async function setMessageStatus(formData) {
-  const status = formData.get("status") === "read" ? "read" : "new";
+  const wanted = formData.get("status");
+  const status = STATUSES.includes(wanted) ? wanted : "new";
   const supabase = await createClient();
   await supabase.from("contact_messages").update({ status }).eq("id", formData.get("id"));
   revalidatePath("/admin/messages");
@@ -19,4 +22,12 @@ export async function deleteMessage(formData) {
   await supabase.from("contact_messages").delete().eq("id", formData.get("id"));
   revalidatePath("/admin/messages");
   redirect(`/admin/messages?show=${formData.get("show") || "all"}&saved=deleted`);
+}
+
+// Delete everything in the Spam tab
+export async function deleteAllSpam() {
+  const supabase = await createClient();
+  await supabase.from("contact_messages").delete().eq("status", "spam");
+  revalidatePath("/admin/messages");
+  redirect("/admin/messages?show=spam&saved=spam-deleted");
 }
