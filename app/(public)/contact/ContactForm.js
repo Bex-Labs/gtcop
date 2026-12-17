@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { sendMessage } from "./actions";
 import { AFRICAN_COUNTRIES } from "@/lib/africa";
 
@@ -29,6 +29,17 @@ export default function ContactForm({ kind, defaultCountry = "", defaultJoinAs =
   const isJoin = kind === "join";
   const id = (name) => `${kind}-${name}`; // unique ids for each form
 
+  // Speed check (spam filter): remember when the form appeared...
+  const startedAt = useRef(0);
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
+  // ...and send how many milliseconds it took to fill in. Bots send in under 3 seconds.
+  const submit = (formData) => {
+    formData.set("elapsed", String(Date.now() - startedAt.current));
+    formAction(formData);
+  };
+
   if (state?.ok) {
     return (
       <div className="card gt-form gt-form-done" role="status">
@@ -39,7 +50,7 @@ export default function ContactForm({ kind, defaultCountry = "", defaultJoinAs =
   }
 
   return (
-    <form action={formAction} className="card gt-form" noValidate>
+    <form action={submit} className="card gt-form" noValidate>
       <input type="hidden" name="kind" value={kind} />
 
       {/* Spam trap: hidden from people and screen readers */}
